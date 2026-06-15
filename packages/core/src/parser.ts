@@ -1,4 +1,5 @@
 import type { ExamConfig } from './types';
+import { parseDateTime } from './utils';
 
 /**
  * 解析考试配置的 JSON 字符串，并返回 `ExamConfig` 对象。
@@ -58,16 +59,23 @@ export function validateExamConfig(config: ExamConfig): boolean {
 
 /**
  * 检查考试时间是否有重叠
+ * 相邻考试间隔 5 分钟以内视为不重叠
  *
  * @param config - 包含考试信息的配置对象
  * @returns 如果考试时间有重叠则返回 true，否则返回 false
  */
 export function hasExamTimeOverlap(config: ExamConfig): boolean {
+  const FIVE_MINUTES_MS = 5 * 60 * 1000;
   const sortedExams = config.examInfos
     .slice()
-    .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+    .sort(
+      (a, b) =>
+        parseDateTime(a.start).getTime() - parseDateTime(b.start).getTime()
+    );
   for (let i = 0; i < sortedExams.length - 1; i++) {
-    if (new Date(sortedExams[i].end).getTime() > new Date(sortedExams[i + 1].start).getTime()) {
+    const endTime = parseDateTime(sortedExams[i].end).getTime();
+    const nextStartTime = parseDateTime(sortedExams[i + 1].start).getTime();
+    if (endTime > nextStartTime + FIVE_MINUTES_MS) {
       return true;
     }
   }
