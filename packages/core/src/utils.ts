@@ -69,6 +69,17 @@ export function parseDateTime(dateStr: string): Date {
     return new Date(dateStr.replace(' ', 'T'));
   }
 
+  // 纯日期格式 YYYY-MM-DD，按本地时间构造，避免被当作 UTC 解析导致日期偏移
+  if (dateStr.match(/^\d{4}-\d{2}-\d{2}$/)) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const local = new Date(y, m - 1, d);
+    // 校验日期分量：防止 02-31 等非法日期静默滚到下月
+    if (local.getFullYear() !== y || local.getMonth() !== m - 1 || local.getDate() !== d) {
+      return new Date(NaN);
+    }
+    return local;
+  }
+
   // 其他格式，直接尝试解析
   return new Date(dateStr);
 }
