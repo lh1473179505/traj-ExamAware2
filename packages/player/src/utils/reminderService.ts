@@ -64,9 +64,19 @@ function getContrastingTextColor(baseColor?: string): string {
     g = 0,
     b = 0;
   const hex = baseColor.trim().toLowerCase();
+  // 支持 #rgb 三位缩写 → 展开为 #rrggbb
+  const shortHexMatch = hex.match(/^#([0-9a-f]{3})$/i);
   const hexMatch = hex.match(/^#([0-9a-f]{6})$/i);
   if (hexMatch) {
     const num = parseInt(hexMatch[1], 16);
+    r = (num >> 16) & 255;
+    g = (num >> 8) & 255;
+    b = num & 255;
+  } else if (shortHexMatch) {
+    // #rgb → #rrggbb
+    const [sr, sg, sb] = shortHexMatch[1].split('');
+    const expanded = `${sr}${sr}${sg}${sg}${sb}${sb}`;
+    const num = parseInt(expanded, 16);
     r = (num >> 16) & 255;
     g = (num >> 8) & 255;
     b = num & 255;
