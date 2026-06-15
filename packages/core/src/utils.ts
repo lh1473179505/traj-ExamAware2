@@ -69,6 +69,21 @@ export function parseDateTime(dateStr: string): Date {
     return new Date(dateStr.replace(' ', 'T'));
   }
 
+  // 纯日期格式 YYYY-MM-DD（无时分秒，无 T/Z）
+  // 按本地年月日构造 Date，避免被当作 UTC 零点后再转本地导致差一天
+  if (dateStr.match(/^\d{4}-\d{2}-\d{2}$/)) {
+    const [yStr, mStr, dStr] = dateStr.split('-');
+    const year = Number(yStr);
+    const month = Number(mStr); // 1-12
+    const day = Number(dStr);
+    // 边界校验：月份 1-12；日期需与当月实际天数一致，防止 2026-02-31 静默滚月
+    if (month < 1 || month > 12) return new Date(NaN);
+    // Date(year, month-1+1, 0).getDate() 可得到当月最后一天
+    const lastDay = new Date(year, month, 0).getDate();
+    if (day < 1 || day > lastDay) return new Date(NaN);
+    return new Date(year, month - 1, day);
+  }
+
   // 其他格式，直接尝试解析
   return new Date(dateStr);
 }
