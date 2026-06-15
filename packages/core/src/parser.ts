@@ -51,7 +51,7 @@ export function validateExamConfig(config: ExamConfig): boolean {
     if (typeof name !== 'string' || !name.trim()) return false;
     if (typeof start !== 'string' || !start.trim()) return false;
     if (typeof end !== 'string' || !end.trim()) return false;
-    if (typeof alertTime !== 'number' || !Number.isFinite(alertTime)) return false;
+    if (alertTime != null && (typeof alertTime !== 'number' || !Number.isFinite(alertTime))) return false;
     return true;
   });
 }
