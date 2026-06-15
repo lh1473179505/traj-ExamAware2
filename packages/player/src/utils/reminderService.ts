@@ -63,8 +63,13 @@ function getContrastingTextColor(baseColor?: string): string {
   let r = 0,
     g = 0,
     b = 0;
-  const hex = baseColor.trim().toLowerCase();
-  const hexMatch = hex.match(/^#([0-9a-f]{6})$/i);
+  let hex = baseColor.trim().toLowerCase();
+  // 展开 3 位 shorthand：#rgb → #rrggbb
+  const shorthandMatch = hex.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/);
+  if (shorthandMatch) {
+    hex = `#${shorthandMatch[1]}${shorthandMatch[1]}${shorthandMatch[2]}${shorthandMatch[2]}${shorthandMatch[3]}${shorthandMatch[3]}`;
+  }
+  const hexMatch = hex.match(/^#([0-9a-f]{6})$/);
   if (hexMatch) {
     const num = parseInt(hexMatch[1], 16);
     r = (num >> 16) & 255;
