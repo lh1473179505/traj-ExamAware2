@@ -41,7 +41,7 @@ export class ExamDataProcessor {
       let status: 'pending' | 'inProgress' | 'completed' = 'pending';
       let statusText: '未开始' | '进行中' | '已结束' = '未开始';
 
-      if (now > endDate.getTime()) {
+      if (now >= endDate.getTime()) {
         status = 'completed';
         statusText = '已结束';
       } else if (now >= startDate.getTime()) {
