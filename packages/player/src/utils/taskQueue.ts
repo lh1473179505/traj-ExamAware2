@@ -105,8 +105,8 @@ export class ExamTaskQueue {
       const startTime = parseDateTime(exam.start).getTime();
       const endTime = parseDateTime(exam.end).getTime();
 
-      // 考试开始任务
-      if (startTime > now) {
+      // 考试开始任务（startTime 等于 now 时也需触发，保证到点即开考）
+      if (startTime >= now) {
         this.addTask(startTime, 'exam-start', exam, () => {
           console.log(`考试开始: ${exam.name}`);
           eventHandlers.onExamStart?.(exam);
